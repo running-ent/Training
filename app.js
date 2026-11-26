@@ -7,7 +7,7 @@
 // in it; it lives in Firebase / on the phone only.
 'use strict';
 
-const APP_VERSION = 'r83'; // keep in step with VERSION in sw.js
+const APP_VERSION = 'r84'; // keep in step with VERSION in sw.js
 // Firebase web config: public by design. The Firestore rules protect the data.
 const FIREBASE = { apiKey: 'AIzaSyC3DjWnRYTlyKdMY_Y1tZrH0-3JNNkAg9U', projectId: 'traininghoster' };
 const planDocUrl = (name) => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/plan/${encodeURIComponent(name)}`;
@@ -1147,8 +1147,6 @@ function goalsHtml(s) {
   const tb = s.blocks[ti], head = tb.rows[0].map(txt);
   const ci = head.findIndex((c) => /chance|odds|probab|likel/i.test(c));
   const pct = (t) => { const n = (t.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter((x) => x <= 100); return n.length ? n.reduce((a, b) => a + b, 0) / n.length : null; };
-  // Every chance label gets the width of the longest one, so all the bars are the same length and line up.
-  const gw = Math.max(0, ...tb.rows.slice(1).map((r) => txt(r[ci] || '').length));
   const cards = tb.rows.slice(1).map((r) => {
     const cells = r.map(txt), chance = cells[ci] || '', p = pct(chance);
     const others = cells.map((c, k) => ({ c, k })).filter(({ k }) => k !== 0 && k !== ci);
@@ -1156,12 +1154,12 @@ function goalsHtml(s) {
     const level = p === null ? '' : p >= 70 ? 'hi' : p >= 30 ? 'mid' : 'lo';
     return `<div class="goal ${level}">
       <div class="goal-top"><span class="goal-badge">${esc(cells[0])}</span><div class="goal-main">${main ? `<b>${esc(main.c)}</b>` : ''}${rest.map(({ c }) => `<span>${esc(c)}</span>`).join('')}</div></div>
-      ${chance ? `<div class="goal-chance"><div class="goal-bar"><i style="width:${p === null ? 0 : Math.max(3, Math.min(100, p))}%"></i></div><span>${esc(chance)}</span></div>` : ''}
+      ${chance ? `<div class="goal-chance"><span>${esc(chance)}</span><div class="goal-bar"><i style="width:${p === null ? 0 : Math.max(3, Math.min(100, p))}%"></i></div></div>` : ''}
     </div>`;
   }).join('');
   // Anything after the table (like when the odds get updated) stays in the doc and isn't shown.
   const before = s.blocks.slice(0, ti);
-  return `${before.length ? `<div class="guide-body">${renderBlocks(before)}</div>` : ''}<div class="goals" style="--gw:${gw + 1}ch">${cards}</div>`;
+  return `${before.length ? `<div class="guide-body">${renderBlocks(before)}</div>` : ''}<div class="goals">${cards}</div>`;
 }
 
 // ---------- charts ----------
