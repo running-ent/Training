@@ -7,7 +7,7 @@
 // in it; it lives in Firebase / on the phone only.
 'use strict';
 
-const APP_VERSION = 'r84'; // keep in step with VERSION in sw.js
+const APP_VERSION = 'r85'; // keep in step with VERSION in sw.js
 // Firebase web config: public by design. The Firestore rules protect the data.
 const FIREBASE = { apiKey: 'AIzaSyC3DjWnRYTlyKdMY_Y1tZrH0-3JNNkAg9U', projectId: 'traininghoster' };
 const planDocUrl = (name) => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/plan/${encodeURIComponent(name)}`;
@@ -1363,6 +1363,7 @@ const GYM_DEFAULTS = [
   ['legs', '3x8', 'Leg Curl'], ['legs', '3x8', 'Hip Adduction (Compress)'], ['legs', '3x8', 'Hip Abduction (Out)'], ['legs', '', 'Split Squats'], ['legs', '', 'Hip Thrusts'],
   ['other', '', 'Chin Up'], ['other', '', 'Dip Machine'],
   ['other', '', 'Bicep Curl'], ['other', '', 'Lumberjack'], ['other', '', 'Crunch Machine'],
+  ['other', '3x12', 'Lateral Raises'],
 ].map(([group, scheme, name, tags]) => ({ group, scheme, name, tags: tags || [] }));
 // Names used by the first version of the tab, so its entries land on the right exercise.
 const GYM_ALIASES = { bench: 'Bench Press', ohp: 'Overhead Press', 'pendlay row': 'Pendlay Row', squat: 'Squat', deadlift: 'Deadlift', curl: 'Curl Machine', biceps: 'Bicep Curl', 'seated leg curl 312': 'Leg Curl', 'seated leg curl': 'Leg Curl' };
@@ -1378,7 +1379,7 @@ function gymDefaultWType(name) {
   const n = name.toLowerCase();
   if (/leg curl|machine|cable/.test(n)) return 'total';
   if (/^(bench press|incline bench|overhead press|squat|deadlift|pendlay row|hip thrusts?)$|barbell/.test(n)) return 'bar';
-  if (/dumbbell|curl|bicep|split squat|lunge/.test(n)) return 'each';
+  if (/dumbbell|curl|bicep|split squat|lunge|lateral raise/.test(n)) return 'each';
   return 'total';
 }
 const gymWType = (name) => gymDefaultWType(name);
@@ -1705,7 +1706,7 @@ function gymIcon(name) {
   const k = /pulldown|row|fountain|lumberjack|cable|face pull|rope/.test(n) ? 'cable'
     : /leg |hip a|fly|crunch|machine|extension/.test(n) ? 'machine'
     : /pull ?up|chin|dip/.test(n) ? 'chin up'
-    : /curl|bicep|tricep|dumbbell/.test(n) ? 'dumbbell'
+    : /curl|bicep|tricep|dumbbell|raise/.test(n) ? 'dumbbell'
     : /bench|press|squat|deadlift|thrust|clean|lunge|barbell/.test(n) ? 'barbell'
     : 'kettlebell';
   return GIC(GYM_ICONS[k]);
