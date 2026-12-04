@@ -7,7 +7,7 @@
 // in it; it lives in Firebase / on the phone only.
 'use strict';
 
-const APP_VERSION = 'r86'; // keep in step with VERSION in sw.js
+const APP_VERSION = 'r87'; // keep in step with VERSION in sw.js
 // Firebase web config: public by design. The Firestore rules protect the data.
 const FIREBASE = { apiKey: 'AIzaSyC3DjWnRYTlyKdMY_Y1tZrH0-3JNNkAg9U', projectId: 'traininghoster' };
 const planDocUrl = (name) => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/plan/${encodeURIComponent(name)}`;
@@ -938,17 +938,14 @@ function dayCard(d, opts = {}) {
   </div>`;
 }
 
-// The gym exercises logged on a plan day (only with the Gym tab on): name, weight, short sets, result.
+// The gym exercises logged on a plan day (only with the Gym tab on): just their names, each a link to
+// that exercise's page on the Gym tab (where the weights and past sessions are).
 function gymDayHtml(d) {
   if (!d.date || !gymOn()) return '';
   const k = isoDay(d.date);
-  const list = gym.data().entries.filter((e) => e.date === k).sort((a, b) => (a.at || 0) - (b.at || 0));
-  if (!list.length) return '';
-  const rows = list.map((e) => {
-    const bits = [e.weight != null ? fmtEntryW(e) : '', gymSetsShort(e), e.warmup ? 'warm-up' : ''].filter(Boolean).join(' · ');
-    return `<li><span class="gd-main"><b>${esc(e.ex)}</b>${bits ? `<span>${esc(bits)}</span>` : ''}</span>${e.result ? gymResultChip(e.result) : ''}</li>`;
-  }).join('');
-  return `<div class="part p-gym"><h4>Gym</h4><ul class="gym-dayl">${rows}</ul></div>`;
+  const names = [...new Set(gym.data().entries.filter((e) => e.date === k).sort((a, b) => (a.at || 0) - (b.at || 0)).map((e) => e.ex))];
+  if (!names.length) return '';
+  return `<div class="p-gym"><span class="gd-label">Gym</span>${names.map((n) => `<a class="gd-ex" href="${gymExUrl(n)}">${esc(n)}</a>`).join('')}</div>`;
 }
 
 // Upcoming: today and tomorrow, in full.
