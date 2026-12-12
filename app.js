@@ -7,7 +7,7 @@
 // in it; it lives in Firebase / on the phone only.
 'use strict';
 
-const APP_VERSION = 'r87'; // keep in step with VERSION in sw.js
+const APP_VERSION = 'r88'; // keep in step with VERSION in sw.js
 // Firebase web config: public by design. The Firestore rules protect the data.
 const FIREBASE = { apiKey: 'AIzaSyC3DjWnRYTlyKdMY_Y1tZrH0-3JNNkAg9U', projectId: 'traininghoster' };
 const planDocUrl = (name) => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/plan/${encodeURIComponent(name)}`;
@@ -1136,8 +1136,9 @@ const HL_TOPICS = [
   ['fitness', /\b(vo2|garmin|fitness|threshold|watch)\b/i, '<path d="M4 18 9 12l4 3 7-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
 ];
 function emphasizeNumbers(h) {
-  // Only outside tags: times, decimals and whole numbers (with a unit when there is one).
-  return h.split(/(<[^>]+>)/).map((part) => part.startsWith('<') ? part
+  // Only outside tags and character codes (an apostrophe arrives as "&#39;", whose digits must not be bolded):
+  // times, decimals and whole numbers (with a unit when there is one).
+  return h.split(/(<[^>]+>|&(?:#\d+|#x[\da-f]+|\w+);)/i).map((part, i) => i % 2 ? part
     : part.replace(/(\d{1,2}:\d\d(?:\s*(?:to|–|-)\s*\d{1,2}:\d\d)?|\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*(?:mi|miles|min|bpm|%|k)?\b)/gi, (m) => /\d/.test(m) ? `<b class="num">${m.trim()}</b>${/\s$/.test(m) ? ' ' : ''}` : m)).join('');
 }
 function highlightsHtml(s) {
